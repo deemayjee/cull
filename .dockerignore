@@ -1,0 +1,38 @@
+# Keep the build context small and, more importantly, keep keys out of the image.
+#
+# An image layer is not private. Anything copied in is readable by anyone who can pull it,
+# and deleting it in a later layer does not remove it from the earlier one.
+.devnet/
+.env
+.env.*
+!.env.example
+*keypair*.json
+.session.json
+web/.session.json
+.bots.json
+
+# Installed inside the image for the right platform; a macOS node_modules containing a
+# darwin build of better-sqlite3 would be copied over the Linux one and fail at runtime.
+**/node_modules/
+
+# Build output, rebuilt in the image.
+web/.next/
+target/deploy/
+target/debug/
+target/release/
+target/sbpf*/
+.anchor/
+.ledger/
+web/.data/
+
+# Rust sources are not needed to run the server — the program is already on chain.
+programs/
+src/
+lib/
+test/
+Cargo.toml
+Cargo.lock
+foundry.toml
+
+.git/
+.gitignore

@@ -1,6 +1,55 @@
-out/
-cache/
-lib/
+# Foundry leftovers from the EVM version, anchored with a leading slash ON PURPOSE.
+#
+# Without it, `lib/` matches a directory of that name at ANY depth — which silently
+# excluded all of `web/lib/`, the application's own source. It built here (Docker anchors
+# its patterns to the context root) and failed on deploy (Railway uploads by .gitignore),
+# which is the worst shape a bug can take.
+/out/
+/cache/
+/lib/
+/broadcast/
+
 .env
 node_modules/
-broadcast/
+
+# ---------------------------------------------------------------- secrets
+# Everything below holds, or can hold, a private key. Nothing here is recoverable once
+# it is pushed: a committed key is a leaked key even if the next commit deletes it.
+#
+# `target/deploy/*-keypair.json` is the one people miss. It is the program's UPGRADE
+# AUTHORITY — whoever holds it can replace the deployed program with anything at all,
+# including a version that drains every vault. It is more dangerous than the operator key.
+.devnet/
+.env.*
+!.env.example
+*keypair*.json
+.session.json
+.bots.json
+web/.session.json
+
+# ---------------------------------------------------------------- build output
+# `target/*` rather than `target/`: git will not descend into an excluded DIRECTORY, so a
+# negation inside one never matches. Excluding the contents instead leaves the door open.
+target/*
+# …and the IDL comes back through it. It is not build output in any meaningful sense: it is
+# the program's public interface, every client needs it to encode an instruction, and the
+# server reads it at startup. Ignoring it means a deploy that builds fine and then cannot
+# talk to the chain.
+!target/idl/
+target/idl/*
+!target/idl/*.json
+# Same argument for the generated TypeScript declarations: `backend/src/solana.ts` imports
+# them, so without these the server does not compile at all.
+!target/types/
+target/types/*
+!target/types/*.ts
+.next/
+.ledger/
+.data/
+.anchor/
+# TypeScript's incremental build cache. Machine-specific absolute paths, rewritten on every
+# compile — pure churn in a diff, and useless to anyone else.
+*.tsbuildinfo
+
+# ---------------------------------------------------------------- editor and OS
+.DS_Store
